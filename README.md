@@ -21,24 +21,20 @@ npm i
 npm run dev
 ```
 
-## Foto pada ZIP lokal
+## Foto lokal dan deployment
 
-ZIP lokal Lereng Kopi menyertakan 16 foto dalam `public/images` dan pengaturan
-`.env.local` berisi `VITE_COFFEE_IMAGE_BASE=/images`. Ekstrak seluruh isi ZIP,
-termasuk file tersembunyi, lalu jalankan `npm install` dan `npm run dev` dari
-folder yang berisi `package.json`. Buka alamat yang muncul di terminal, bukan
-file HTML secara langsung. Foto tidak membutuhkan layanan Lovable atau koneksi
-internet setelah proyek terpasang; font Google tetap membutuhkan internet.
+Lereng Kopi menyertakan 16 foto dalam `public/images`. Secara bawaan, semua foto
+dimuat dari `/images`, sehingga tampil di localhost, Vercel, dan hosting statis
+lain tanpa layanan Lovable atau pengaturan environment tambahan.
 
-Jika `.env.local` tidak ikut diekstrak, buat file tersebut dengan isi:
+Ekstrak seluruh isi ZIP, lalu jalankan `npm install` dan `npm run dev` dari folder
+yang berisi `package.json`. Buka alamat yang muncul di terminal, bukan file HTML
+secara langsung. Font Google tetap membutuhkan koneksi internet.
 
-```dotenv
-VITE_COFFEE_IMAGE_BASE=/images
-```
-
-Di pratinjau Lovable, biarkan pengaturan tersebut tidak terisi agar foto tetap
-diambil dari Lovable Assets. Salinan source dari repositori saja tidak memuat
-foto lokal; gunakan ZIP lokal yang sudah menyertakan `public/images`.
+Untuk deployment Vercel, pastikan folder `public/images` ikut terunggah atau
+tersimpan di repositori, kemudian deploy ulang. Tidak perlu membuat `.env.local`.
+Jika ingin memakai direktori foto lain, atur `VITE_COFFEE_IMAGE_BASE` ke path atau
+URL dasar tersebut saat build.
 
 ## Built with
 

@@ -7,12 +7,16 @@ const asset = {
 };
 
 describe("portable coffee photos", () => {
-  it("serves bundled photos from the local export's images directory", () => {
+  it("serves bundled photos by default so Vercel and local hosting need no configuration", () => {
+    expect(coffeePhotoUrl(asset)).toBe("/images/origin-dieng.jpg");
+  });
+
+  it("normalizes a configured images directory", () => {
     expect(coffeePhotoUrl(asset, "/images")).toBe("/images/origin-dieng.jpg");
     expect(coffeePhotoUrl(asset, "/images/")).toBe("/images/origin-dieng.jpg");
   });
 
-  it("preserves Lovable asset URLs when no local directory is configured", () => {
+  it("preserves Lovable asset URLs when local photos are explicitly disabled", () => {
     expect(coffeePhotoUrl(asset, "")).toBe(asset.url);
   });
 });

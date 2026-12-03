@@ -29,4 +29,4 @@ use the editor.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
 
-- Resolve coffee photos through `coffeePhotoUrl`; source exports set `VITE_COFFEE_IMAGE_BASE` and bundle the referenced filenames under `public/images`, so local use does not depend on Lovable's asset middleware.
+- Resolve coffee photos through `coffeePhotoUrl`; bundle the referenced filenames under `public/images` and use `/images` by default so local and third-party hosting do not depend on Lovable's asset middleware.
