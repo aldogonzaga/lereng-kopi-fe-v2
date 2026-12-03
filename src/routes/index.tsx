@@ -1,0 +1,254 @@
+import { useState } from "react";
+import { createFileRoute } from "@tanstack/react-router";
+import { ArrowDown, Coffee, Volume2, VolumeX } from "lucide-react";
+import { BrewingAssistantModule } from "@/components/BrewingAssistantModule";
+import { CoffeeMatcherModule } from "@/components/CoffeeMatcherModule";
+import { DefectSorterGame } from "@/components/DefectSorterGame";
+import { LocalHeritageModule } from "@/components/LocalHeritageModule";
+import { OriginMapModule } from "@/components/OriginMapModule";
+import { PostHarvestModule } from "@/components/PostHarvestModule";
+import { RoastingSimulatorModule } from "@/components/RoastingSimulatorModule";
+import { SeedToCupTracker, type StoryStageId } from "@/components/SeedToCupTracker";
+import { Button } from "@/components/ui/button";
+import {
+  COFFEE_ORIGINS,
+  type BrewMethodId,
+  type CoffeeOrigin,
+  type PostHarvestId,
+} from "@/data/coffee-data";
+import { HERO_PHOTO, STORY_GALLERY } from "@/data/coffee-media";
+import { playBeanRustleSound } from "@/lib/coffee-audio";
+
+export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "Lereng Kopi — Platform Edukasi & Simulator Kopi Jawa Tengah" },
+      {
+        name: "description",
+        content:
+          "Pelajari kopi Jawa Tengah dari hulu ke hilir lewat peta origin interaktif, simulator pascapanen, sangrai, asisten seduh, kuis rasa, dan sortasi biji.",
+      },
+      { property: "og:title", content: "Lereng Kopi — Edukasi & Simulator Kopi Jawa Tengah" },
+      {
+        property: "og:description",
+        content:
+          "Eksplorasi peta origin, proses pascapanen, simulator roasting real-time, asisten seduh, kuis rasa, dan mini-game sortasi biji kopi Jawa Tengah.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  component: Index,
+});
+
+const NAV_ITEMS = [
+  { href: "#peta-origin", label: "Peta Origin" },
+  { href: "#riset-lokal", label: "Riset Lokal" },
+  { href: "#pascapanen", label: "Pascapanen" },
+  { href: "#roasting", label: "Roasting" },
+  { href: "#asisten-seduh", label: "Seduh" },
+] as const;
+
+const STAGE_BG_CLASS: Record<StoryStageId, string> = {
+  highland: "stage-bg-highland",
+  parchment: "stage-bg-parchment",
+  roast: "stage-bg-roast",
+  espresso: "stage-bg-espresso",
+};
+
+function Index() {
+  const [selectedOrigin, setSelectedOrigin] = useState<CoffeeOrigin>(COFFEE_ORIGINS[0]!);
+  const [selectedProcess, setSelectedProcess] = useState<PostHarvestId>(
+    COFFEE_ORIGINS[0]!.recommendedProcess,
+  );
+  const [selectedBrewId, setSelectedBrewId] = useState<BrewMethodId>(
+    COFFEE_ORIGINS[0]!.recommendedBrew,
+  );
+  const [soundEnabled, setSoundEnabled] = useState(true);
+  const [storyStage, setStoryStage] = useState<StoryStageId>("highland");
+
+  const handleSelectOrigin = (origin: CoffeeOrigin) => {
+    setSelectedOrigin(origin);
+    setSelectedProcess(origin.recommendedProcess);
+    if (soundEnabled) playBeanRustleSound();
+  };
+
+  const scrollToBrew = (origin: CoffeeOrigin, brewId?: BrewMethodId) => {
+    setSelectedOrigin(origin);
+    setSelectedBrewId(brewId ?? origin.recommendedBrew);
+    const target = document.getElementById("asisten-seduh");
+    target?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  return (
+    <div className={`min-h-screen text-foreground transition-colors duration-700 ${STAGE_BG_CLASS[storyStage]}`}>
+      <header className="sticky top-0 z-40 border-b border-border/80 bg-background/90 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
+          <a href="#" className="flex items-center gap-2.5 font-display text-xl font-semibold">
+            <Coffee className="h-5 w-5 text-primary" />
+            <span>Lereng Kopi</span>
+          </a>
+
+          <nav aria-label="Navigasi modul" className="hidden items-center gap-6 md:flex">
+            {NAV_ITEMS.map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                className="text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
+
+          <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                setSoundEnabled((prev) => {
+                  const next = !prev;
+                  if (next) playBeanRustleSound();
+                  return next;
+                });
+              }}
+              aria-label={soundEnabled ? "Matikan efek micro-audio" : "Aktifkan efek micro-audio"}
+            >
+              {soundEnabled ? (
+                <>
+                  <Volume2 className="h-4 w-4 text-primary sm:mr-1.5" />
+                  <span className="hidden sm:inline">Suara Aktif</span>
+                </>
+              ) : (
+                <>
+                  <VolumeX className="h-4 w-4 text-muted-foreground sm:mr-1.5" />
+                  <span className="hidden sm:inline">Suara Mati</span>
+                </>
+              )}
+            </Button>
+            <Button asChild size="sm">
+              <a href="#asisten-seduh">Asisten Seduh</a>
+            </Button>
+          </div>
+        </div>
+      </header>
+
+      <main>
+        <section className="relative flex min-h-[78vh] items-end overflow-hidden bg-espresso py-16 md:items-center md:py-24">
+          <img
+            src={HERO_PHOTO.url}
+            alt={HERO_PHOTO.alt}
+            width={1920}
+            height={1088}
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+          <div className="hero-scrim absolute inset-0" aria-hidden="true" />
+
+          <div className="relative z-10 mx-auto w-full max-w-6xl px-5 sm:px-8">
+            <div className="max-w-2xl text-espresso-foreground">
+              <p className="font-mono text-xs tracking-widest text-honey uppercase">
+                Platform Edukasi &amp; Simulator Seed-to-Cup · Jawa Tengah
+              </p>
+              <h1 className="mt-4 text-5xl leading-[1.05] font-semibold tracking-tight sm:text-6xl lg:text-7xl">
+                Dari Lereng Jawa ke Cangkirmu
+              </h1>
+              <p className="mt-5 max-w-xl text-base leading-relaxed text-espresso-foreground/85 sm:text-lg">
+                Jelajahi lima origin kopi vulkanik Jawa Tengah, simulasikan proses pascapanen hingga
+                tingkat sangrai, lalu racik seduhan idealmu secara interaktif.
+              </p>
+
+              <div className="mt-8 flex flex-wrap gap-3">
+                <Button asChild size="lg">
+                  <a href="#peta-origin">
+                    Mulai Jelajah Hulu–Hilir
+                    <ArrowDown className="ml-2 h-4 w-4" />
+                  </a>
+                </Button>
+                <Button asChild size="lg" variant="secondary">
+                  <a href="#sortasi-biji">Main Sortasi Biji</a>
+                </Button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Visual Editorial Strip: Seed to Cup Photography */}
+        <section aria-label="Galeri perjalanan kopi Jawa Tengah" className="border-b border-border bg-card/85 py-8">
+          <div className="mx-auto max-w-6xl px-5 sm:px-8">
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+              {STORY_GALLERY.map((item) => (
+                <a
+                  key={item.step}
+                  href={item.href}
+                  className="group relative aspect-[4/3] overflow-hidden rounded-xl border border-border bg-espresso"
+                >
+                  <img
+                    src={item.url}
+                    alt={item.alt}
+                    loading="lazy"
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                  <div className="photo-scrim-bottom absolute inset-0" aria-hidden="true" />
+                  <div className="absolute inset-x-0 bottom-0 p-3 sm:p-4 text-espresso-foreground">
+                    <p className="font-mono text-[10px] tracking-wider text-honey uppercase">
+                      {item.step}
+                    </p>
+                    <p className="mt-0.5 text-sm font-semibold leading-snug">{item.tag}</p>
+                  </div>
+                </a>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <OriginMapModule
+          selectedOrigin={selectedOrigin}
+          onSelectOrigin={handleSelectOrigin}
+          onSendToBrew={(origin) => scrollToBrew(origin)}
+        />
+
+        <LocalHeritageModule />
+
+        <PostHarvestModule
+          selectedProcess={selectedProcess}
+          onSelectProcess={setSelectedProcess}
+          soundEnabled={soundEnabled}
+        />
+
+        <RoastingSimulatorModule
+          selectedOrigin={selectedOrigin}
+          onSelectOrigin={handleSelectOrigin}
+          soundEnabled={soundEnabled}
+        />
+
+        <BrewingAssistantModule
+          selectedOrigin={selectedOrigin}
+          onSelectOrigin={handleSelectOrigin}
+          selectedBrewId={selectedBrewId}
+          onSelectBrewId={setSelectedBrewId}
+          soundEnabled={soundEnabled}
+        />
+
+        <CoffeeMatcherModule
+          onApplyMatch={(origin, brewId) => scrollToBrew(origin, brewId)}
+        />
+
+        <DefectSorterGame />
+      </main>
+
+      <SeedToCupTracker onStageChange={setStoryStage} />
+
+      <footer className="border-t border-border bg-background/80 py-10 pb-28 sm:pb-12">
+        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 px-5 text-sm text-muted-foreground sm:flex-row sm:items-center sm:px-8">
+          <p className="font-display font-medium text-foreground">
+            Lereng Kopi · Edukasi &amp; Simulator Kopi Jawa Tengah
+          </p>
+          <p className="font-mono text-xs">
+            Temanggung · Dieng · Gunung Muria · Pegunungan Kelir · Gunung Lawu
+          </p>
+        </div>
+      </footer>
+    </div>
+  );
+}
