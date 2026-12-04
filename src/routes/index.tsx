@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowDown, Coffee, Volume2, VolumeX } from "lucide-react";
+import { ArrowDown, Coffee, Moon, Sun, Volume2, VolumeX } from "lucide-react";
 import { BrewingAssistantModule } from "@/components/BrewingAssistantModule";
 import { CoffeeMatcherModule } from "@/components/CoffeeMatcherModule";
 import { DefectSorterGame } from "@/components/DefectSorterGame";
@@ -56,6 +56,8 @@ const STAGE_BG_CLASS: Record<StoryStageId, string> = {
   espresso: "stage-bg-espresso",
 };
 
+const THEME_STORAGE_KEY = "lereng-kopi-theme";
+
 function Index() {
   const [selectedOrigin, setSelectedOrigin] = useState<CoffeeOrigin>(COFFEE_ORIGINS[0]!);
   const [selectedProcess, setSelectedProcess] = useState<PostHarvestId>(
@@ -66,6 +68,49 @@ function Index() {
   );
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [storyStage, setStoryStage] = useState<StoryStageId>("highland");
+  const [isDark, setIsDark] = useState(false);
+  const [isHeaderVisible, setIsHeaderVisible] = useState(true);
+  const lastScrollY = useRef(0);
+
+  useEffect(() => {
+    setIsDark(document.documentElement.classList.contains("dark"));
+  }, []);
+
+  useEffect(() => {
+    lastScrollY.current = window.scrollY;
+
+    const handleScroll = () => {
+      const currentY = Math.max(0, window.scrollY);
+      const delta = currentY - lastScrollY.current;
+
+      if (currentY <= 64) {
+        setIsHeaderVisible(true);
+        lastScrollY.current = currentY;
+      } else if (delta > 8) {
+        setIsHeaderVisible(false);
+        lastScrollY.current = currentY;
+      } else if (delta < -8) {
+        setIsHeaderVisible(true);
+        lastScrollY.current = currentY;
+      }
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  const toggleTheme = () => {
+    setIsDark((prev) => {
+      const next = !prev;
+      document.documentElement.classList.toggle("dark", next);
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, next ? "dark" : "light");
+      } catch {
+        // Ignore storage errors in restricted environments.
+      }
+      return next;
+    });
+  };
 
   const handleSelectOrigin = (origin: CoffeeOrigin) => {
     setSelectedOrigin(origin);
@@ -82,7 +127,11 @@ function Index() {
 
   return (
     <div className={`min-h-screen text-foreground transition-colors duration-700 ${STAGE_BG_CLASS[storyStage]}`}>
-      <header className="sticky top-0 z-40 border-b border-border/80 bg-background/90 backdrop-blur-md">
+      <header
+        className={`sticky top-0 z-40 border-b border-border/80 bg-background/90 backdrop-blur-md transition-transform duration-300 ease-out focus-within:translate-y-0 ${
+          isHeaderVisible ? "translate-y-0" : "-translate-y-full"
+        }`}
+      >
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
           <a href="#" className="flex items-center gap-2.5 font-display text-xl font-semibold">
             <Coffee className="h-5 w-5 text-primary" />
@@ -102,6 +151,21 @@ function Index() {
           </nav>
 
           <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={toggleTheme}
+              aria-label={isDark ? "Aktifkan mode terang" : "Aktifkan mode gelap"}
+              title={isDark ? "Mode Terang" : "Mode Gelap"}
+              className="px-2.5"
+            >
+              {isDark ? (
+                <Sun className="h-4 w-4 text-honey" />
+              ) : (
+                <Moon className="h-4 w-4 text-muted-foreground" />
+              )}
+            </Button>
             <Button
               type="button"
               size="sm"
