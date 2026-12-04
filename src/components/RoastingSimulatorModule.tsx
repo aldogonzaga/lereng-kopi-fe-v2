@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Flame } from "lucide-react";
 import {
   PolarAngleAxis,
@@ -16,42 +16,26 @@ import {
   type RoastProfile,
 } from "@/data/coffee-data";
 import { EDITORIAL_PHOTOS } from "@/data/coffee-media";
-import { playFirstCrackSound } from "@/lib/coffee-audio";
 
 interface RoastingSimulatorModuleProps {
   selectedOrigin: CoffeeOrigin;
   onSelectOrigin: (origin: CoffeeOrigin) => void;
-  soundEnabled: boolean;
   onRoastLevelChange?: (level: RoastProfile["level"]) => void;
 }
 
 export function RoastingSimulatorModule({
   selectedOrigin,
   onSelectOrigin,
-  soundEnabled,
   onRoastLevelChange,
 }: RoastingSimulatorModuleProps) {
   const [tempC, setTempC] = useState(201);
   const [minutes, setMinutes] = useState(10);
-  const [hydrated, setHydrated] = useState(false);
-  const prevCrackRef = useRef(false);
 
   const profile = calculateRoastProfile(tempC, minutes, selectedOrigin.id);
 
   useEffect(() => {
-    setHydrated(true);
-  }, []);
-
-  useEffect(() => {
     onRoastLevelChange?.(profile.level);
   }, [profile.level, onRoastLevelChange]);
-
-  useEffect(() => {
-    if (profile.isFirstCrack && !prevCrackRef.current && soundEnabled && hydrated) {
-      playFirstCrackSound();
-    }
-    prevCrackRef.current = profile.isFirstCrack;
-  }, [profile.isFirstCrack, soundEnabled, hydrated]);
 
   const applyPreset = (targetTemp: number, targetMin: number) => {
     setTempC(targetTemp);
@@ -270,31 +254,29 @@ export function RoastingSimulatorModule({
             </div>
 
             <div className="my-4 h-72 w-full">
-              {hydrated ? (
-                <ResponsiveContainer width="100%" height="100%">
-                  <RadarChart data={profile.radar} outerRadius="70%">
-                    <PolarGrid stroke="var(--border)" />
-                    <PolarAngleAxis
-                      dataKey="metric"
-                      tick={{ fill: "var(--foreground)", fontSize: 13, fontWeight: 500 }}
-                    />
-                    <Radar
-                      name="Profil Rasa"
-                      dataKey="value"
-                      stroke="var(--cherry)"
-                      fill="var(--cherry)"
-                      fillOpacity={0.28}
-                      strokeWidth={2.5}
-                      isAnimationActive={true}
-                      animationDuration={450}
-                    />
-                  </RadarChart>
-                </ResponsiveContainer>
-              ) : (
-                <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
-                  Memuat grafik radar...
-                </div>
-              )}
+              <ResponsiveContainer
+                width="100%"
+                height="100%"
+                initialDimension={{ width: 420, height: 288 }}
+              >
+                <RadarChart data={profile.radar} outerRadius="70%">
+                  <PolarGrid stroke="var(--border)" />
+                  <PolarAngleAxis
+                    dataKey="metric"
+                    tick={{ fill: "var(--foreground)", fontSize: 13, fontWeight: 500 }}
+                  />
+                  <Radar
+                    name="Profil Rasa"
+                    dataKey="value"
+                    stroke="var(--cherry)"
+                    fill="var(--cherry)"
+                    fillOpacity={0.28}
+                    strokeWidth={2.5}
+                    isAnimationActive={true}
+                    animationDuration={450}
+                  />
+                </RadarChart>
+              </ResponsiveContainer>
             </div>
 
             <div className="grid grid-cols-2 gap-2.5 border-t border-border pt-4 sm:grid-cols-5">

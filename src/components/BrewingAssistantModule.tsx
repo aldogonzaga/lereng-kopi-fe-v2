@@ -12,14 +12,12 @@ import {
   type CoffeeOrigin,
 } from "@/data/coffee-data";
 import { EDITORIAL_PHOTOS } from "@/data/coffee-media";
-import { playWaterPourSound } from "@/lib/coffee-audio";
 
 interface BrewingAssistantModuleProps {
   selectedOrigin: CoffeeOrigin;
   onSelectOrigin: (origin: CoffeeOrigin) => void;
   selectedBrewId: BrewMethodId;
   onSelectBrewId: (id: BrewMethodId) => void;
-  soundEnabled: boolean;
 }
 
 function formatClock(totalSeconds: number): string {
@@ -33,7 +31,6 @@ export function BrewingAssistantModule({
   onSelectOrigin,
   selectedBrewId,
   onSelectBrewId,
-  soundEnabled,
 }: BrewingAssistantModuleProps) {
   const method = BREW_METHODS.find((m) => m.id === selectedBrewId) ?? BREW_METHODS[0]!;
   const modernMethods = BREW_METHODS.filter((m) => m.tradition === "modern");
@@ -259,93 +256,88 @@ export function BrewingAssistantModule({
 
             <div className="flex flex-1 flex-col justify-between p-6 sm:p-7">
               <div>
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="font-mono text-xs text-primary uppercase">
-                    {selectedOrigin.name} · {method.name}
-                  </p>
-                  <p className="mt-1 font-mono text-4xl font-semibold tracking-tight text-foreground">
-                    {formatClock(elapsedSec)}
-                    <span className="ml-2 text-base font-normal text-muted-foreground">
-                      / {formatClock(totalDuration)}
-                    </span>
-                  </p>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="font-mono text-xs text-primary uppercase">
+                      {selectedOrigin.name} · {method.name}
+                    </p>
+                    <p className="mt-1 font-mono text-4xl font-semibold tracking-tight text-foreground">
+                      {formatClock(elapsedSec)}
+                      <span className="ml-2 text-base font-normal text-muted-foreground">
+                        / {formatClock(totalDuration)}
+                      </span>
+                    </p>
+                  </div>
+
+                  <div className="flex gap-2">
+                    <Button
+                      type="button"
+                      onClick={() => {
+                        if (isFinished) setElapsedSec(0);
+                        setIsRunning((prev) => !prev);
+                      }}
+                      disabled={Boolean(doseError)}
+                    >
+                      {isRunning ? (
+                        <>
+                          <Pause className="mr-2 h-4 w-4" /> Jeda
+                        </>
+                      ) : (
+                        <>
+                          <Play className="mr-2 h-4 w-4" /> {isFinished ? "Ulangi" : "Mulai"}
+                        </>
+                      )}
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="icon"
+                      aria-label="Reset timer seduh"
+                      onClick={() => {
+                        setIsRunning(false);
+                        setElapsedSec(0);
+                      }}
+                    >
+                      <RotateCcw className="h-4 w-4" />
+                    </Button>
+                  </div>
                 </div>
 
-                <div className="flex gap-2">
-                  <Button
-                    type="button"
-                    onClick={() => {
-                      if (isFinished) setElapsedSec(0);
-                      setIsRunning((prev) => {
-                        const next = !prev;
-                        if (next && soundEnabled) playWaterPourSound();
-                        return next;
-                      });
-                    }}
-                    disabled={Boolean(doseError)}
-                  >
-                    {isRunning ? (
-                      <>
-                        <Pause className="mr-2 h-4 w-4" /> Jeda
-                      </>
-                    ) : (
-                      <>
-                        <Play className="mr-2 h-4 w-4" /> {isFinished ? "Ulangi" : "Mulai"}
-                      </>
-                    )}
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="icon"
-                    aria-label="Reset timer seduh"
-                    onClick={() => {
-                      setIsRunning(false);
-                      setElapsedSec(0);
-                    }}
-                  >
-                    <RotateCcw className="h-4 w-4" />
-                  </Button>
-                </div>
-              </div>
+                <Progress value={progressPct} className="mt-4 h-2" />
 
-              <Progress value={progressPct} className="mt-4 h-2" />
-
-              <ol className="mt-6 space-y-3">
-                {method.steps.map((step, idx) => {
-                  const isActive = !isFinished && idx === activeStepIndex;
-                  const targetWater = Math.round(totalWaterMl * step.waterRatio);
-                  return (
-                    <li
-                      key={step.label}
-                      className={`rounded-xl border p-4 transition-colors ${
-                        isActive
+                <ol className="mt-6 space-y-3">
+                  {method.steps.map((step, idx) => {
+                    const isActive = !isFinished && idx === activeStepIndex;
+                    const targetWater = Math.round(totalWaterMl * step.waterRatio);
+                    return (
+                      <li
+                        key={step.label}
+                        className={`rounded-xl border p-4 transition-colors ${isActive
                           ? "border-primary bg-surface-warm"
                           : "border-border bg-background/50"
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-semibold text-foreground">
-                          {idx + 1}. {step.label}
-                        </span>
-                        <span className="font-mono text-xs font-medium text-primary">
-                          {step.durationSec} dtk · hingga {targetWater} ml
-                        </span>
-                      </div>
-                      <p className="mt-1 text-xs text-muted-foreground">{step.tip}</p>
-                    </li>
-                  );
-                })}
-              </ol>
-            </div>
+                          }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-semibold text-foreground">
+                            {idx + 1}. {step.label}
+                          </span>
+                          <span className="font-mono text-xs font-medium text-primary">
+                            {step.durationSec} dtk · hingga {targetWater} ml
+                          </span>
+                        </div>
+                        <p className="mt-1 text-xs text-muted-foreground">{step.tip}</p>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </div>
 
-            {isFinished && (
-              <p className="mt-4 rounded-lg bg-leaf/15 px-4 py-2.5 text-sm font-medium text-foreground">
-                Seduhan selesai! Nikmati karakter {selectedOrigin.notes.join(", ")} dari{" "}
-                {selectedOrigin.name}.
-              </p>
-            )}
+              {isFinished && (
+                <p className="mt-4 rounded-lg bg-leaf/15 px-4 py-2.5 text-sm font-medium text-foreground">
+                  Seduhan selesai! Nikmati karakter {selectedOrigin.notes.join(", ")} dari{" "}
+                  {selectedOrigin.name}.
+                </p>
+              )}
             </div>
           </div>
         </div>

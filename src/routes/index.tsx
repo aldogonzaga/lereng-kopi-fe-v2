@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowDown, Coffee, Moon, Sun, Volume2, VolumeX } from "lucide-react";
+import { ArrowDown, Coffee, Menu, Moon, Sun, X } from "lucide-react";
 import { BrewingAssistantModule } from "@/components/BrewingAssistantModule";
+import { ClosingCtaModule } from "@/components/ClosingCtaModule";
 import { CoffeeMatcherModule } from "@/components/CoffeeMatcherModule";
 import { DefectSorterGame } from "@/components/DefectSorterGame";
 import { LocalHeritageModule } from "@/components/LocalHeritageModule";
@@ -17,7 +18,6 @@ import {
   type PostHarvestId,
 } from "@/data/coffee-data";
 import { HERO_PHOTO, STORY_GALLERY } from "@/data/coffee-media";
-import { playBeanRustleSound } from "@/lib/coffee-audio";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -47,6 +47,8 @@ const NAV_ITEMS = [
   { href: "#pascapanen", label: "Pascapanen" },
   { href: "#roasting", label: "Roasting" },
   { href: "#asisten-seduh", label: "Seduh" },
+  { href: "#kuis-rasa", label: "Kuis" },
+  { href: "#sortasi-biji", label: "Sortasi" },
 ] as const;
 
 const STAGE_BG_CLASS: Record<StoryStageId, string> = {
@@ -66,10 +68,10 @@ function Index() {
   const [selectedBrewId, setSelectedBrewId] = useState<BrewMethodId>(
     COFFEE_ORIGINS[0]!.recommendedBrew,
   );
-  const [soundEnabled, setSoundEnabled] = useState(true);
   const [storyStage, setStoryStage] = useState<StoryStageId>("highland");
   const [isDark, setIsDark] = useState(false);
   const [isHeaderVisible, setIsHeaderVisible] = useState(true);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const lastScrollY = useRef(0);
 
   useEffect(() => {
@@ -88,6 +90,7 @@ function Index() {
         lastScrollY.current = currentY;
       } else if (delta > 8) {
         setIsHeaderVisible(false);
+        setMobileMenuOpen(false);
         lastScrollY.current = currentY;
       } else if (delta < -8) {
         setIsHeaderVisible(true);
@@ -115,7 +118,6 @@ function Index() {
   const handleSelectOrigin = (origin: CoffeeOrigin) => {
     setSelectedOrigin(origin);
     setSelectedProcess(origin.recommendedProcess);
-    if (soundEnabled) playBeanRustleSound();
   };
 
   const scrollToBrew = (origin: CoffeeOrigin, brewId?: BrewMethodId) => {
@@ -129,7 +131,7 @@ function Index() {
     <div className={`min-h-screen text-foreground transition-colors duration-700 ${STAGE_BG_CLASS[storyStage]}`}>
       <header
         className={`sticky top-0 z-40 border-b border-border/80 bg-background/90 backdrop-blur-md transition-transform duration-300 ease-out focus-within:translate-y-0 ${
-          isHeaderVisible ? "translate-y-0" : "-translate-y-full"
+          isHeaderVisible || mobileMenuOpen ? "translate-y-0" : "-translate-y-full"
         }`}
       >
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
@@ -138,7 +140,7 @@ function Index() {
             <span>Lereng Kopi</span>
           </a>
 
-          <nav aria-label="Navigasi modul" className="hidden items-center gap-6 md:flex">
+          <nav aria-label="Navigasi modul" className="hidden items-center gap-4 md:flex lg:gap-6">
             {NAV_ITEMS.map((item) => (
               <a
                 key={item.href}
@@ -166,36 +168,51 @@ function Index() {
                 <Moon className="h-4 w-4 text-muted-foreground" />
               )}
             </Button>
+            <Button asChild size="sm" className="hidden sm:inline-flex">
+              <a href="#asisten-seduh">Asisten Seduh</a>
+            </Button>
             <Button
               type="button"
               size="sm"
               variant="outline"
-              onClick={() => {
-                setSoundEnabled((prev) => {
-                  const next = !prev;
-                  if (next) playBeanRustleSound();
-                  return next;
-                });
-              }}
-              aria-label={soundEnabled ? "Matikan efek micro-audio" : "Aktifkan efek micro-audio"}
+              className="px-2.5 md:hidden"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-nav-menu"
+              aria-label={mobileMenuOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
             >
-              {soundEnabled ? (
-                <>
-                  <Volume2 className="h-4 w-4 text-primary sm:mr-1.5" />
-                  <span className="hidden sm:inline">Suara Aktif</span>
-                </>
-              ) : (
-                <>
-                  <VolumeX className="h-4 w-4 text-muted-foreground sm:mr-1.5" />
-                  <span className="hidden sm:inline">Suara Mati</span>
-                </>
-              )}
-            </Button>
-            <Button asChild size="sm">
-              <a href="#asisten-seduh">Asisten Seduh</a>
+              {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </Button>
           </div>
         </div>
+
+        {mobileMenuOpen && (
+          <nav
+            id="mobile-nav-menu"
+            aria-label="Navigasi modul mobile"
+            className="border-t border-border/80 bg-background/95 px-5 py-3 md:hidden"
+          >
+            <div className="grid grid-cols-2 gap-2">
+              {NAV_ITEMS.map((item) => (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="rounded-lg border border-border/70 bg-card/70 px-3 py-2 text-sm font-medium text-foreground transition-colors hover:border-primary hover:text-primary"
+                >
+                  {item.label}
+                </a>
+              ))}
+              <a
+                href="#langkah-lanjutan"
+                onClick={() => setMobileMenuOpen(false)}
+                className="rounded-lg border border-border/70 bg-card/70 px-3 py-2 text-sm font-medium text-primary transition-colors hover:border-primary"
+              >
+                Bagikan &amp; Riset
+              </a>
+            </div>
+          </nav>
+        )}
       </header>
 
       <main>
@@ -277,13 +294,11 @@ function Index() {
         <PostHarvestModule
           selectedProcess={selectedProcess}
           onSelectProcess={setSelectedProcess}
-          soundEnabled={soundEnabled}
         />
 
         <RoastingSimulatorModule
           selectedOrigin={selectedOrigin}
           onSelectOrigin={handleSelectOrigin}
-          soundEnabled={soundEnabled}
         />
 
         <BrewingAssistantModule
@@ -291,7 +306,6 @@ function Index() {
           onSelectOrigin={handleSelectOrigin}
           selectedBrewId={selectedBrewId}
           onSelectBrewId={setSelectedBrewId}
-          soundEnabled={soundEnabled}
         />
 
         <CoffeeMatcherModule
@@ -299,6 +313,14 @@ function Index() {
         />
 
         <DefectSorterGame />
+
+        <ClosingCtaModule
+          selectedOrigin={selectedOrigin}
+          selectedProcess={selectedProcess}
+          selectedBrewId={selectedBrewId}
+          onSelectOrigin={handleSelectOrigin}
+          onSendToBrew={scrollToBrew}
+        />
       </main>
 
       <SeedToCupTracker onStageChange={setStoryStage} />

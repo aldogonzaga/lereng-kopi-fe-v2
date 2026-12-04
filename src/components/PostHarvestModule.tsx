@@ -3,20 +3,17 @@ import { Droplets, Sun, Timer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { POST_HARVEST_METHODS, type PostHarvestId } from "@/data/coffee-data";
 import { EDITORIAL_PHOTOS, PROCESS_PHOTOS } from "@/data/coffee-media";
-import { playBeanRustleSound } from "@/lib/coffee-audio";
 
 const STAGE_COLORS = ["bg-cherry", "bg-honey", "bg-primary", "bg-leaf"] as const;
 
 interface PostHarvestModuleProps {
   selectedProcess: PostHarvestId;
   onSelectProcess: (id: PostHarvestId) => void;
-  soundEnabled: boolean;
 }
 
 export function PostHarvestModule({
   selectedProcess,
   onSelectProcess,
-  soundEnabled,
 }: PostHarvestModuleProps) {
   const [activeStage, setActiveStage] = useState(0);
 
@@ -29,12 +26,10 @@ export function PostHarvestModule({
   const handleMethodChange = (nextId: PostHarvestId) => {
     onSelectProcess(nextId);
     setActiveStage(0);
-    if (soundEnabled) playBeanRustleSound();
   };
 
   const handleStageSelect = (idx: number) => {
     setActiveStage(idx);
-    if (soundEnabled) playBeanRustleSound();
   };
 
   return (
