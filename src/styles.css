@@ -131,7 +131,7 @@
   --leaf-foreground: oklch(0.985 0.005 75);
   --espresso: oklch(0.2 0.028 45);
   --espresso-foreground: oklch(0.97 0.008 75);
-  --surface-warm: oklch(0.954 0.014 72);
+  --surface-warm: oklch(93.767% 0.01745 17.134); /* backround */
   --surface-elevated: oklch(0.996 0.004 75);
   --stage-highland: oklch(0.972 0.016 146);
   --stage-parchment: oklch(0.972 0.017 78);
